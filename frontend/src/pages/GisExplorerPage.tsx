@@ -291,12 +291,12 @@ export const GisExplorerPage: React.FC<{ zones: Zone[] }> = ({ zones }) => {
     <div className="space-y-6">
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
         <div>
-          <span className="inline-block rounded-full border border-cyan-500/30 bg-cyan-500/10 px-2.5 py-0.5 text-[11px] font-medium text-cyan-300">
-            Phase 3 — Geospatial &amp; Environmental Intelligence
-          </span>
-          <h1 className="font-display mt-1.5 text-2xl font-bold text-white">GIS Explorer &amp; Data Upload</h1>
+          <p className="text-[11px] font-semibold uppercase tracking-widest text-sky-400">
+            Geospatial Layers
+          </p>
+          <h1 className="font-display mt-1 text-2xl font-bold text-white">GIS Explorer &amp; Data Upload</h1>
           <p className="mt-1 text-sm text-slate-400">
-            Interactive MapLibre GL JS spatial layers over MetroTwin Demo City + validated CSV environmental ingestion.
+            Interactive MapLibre spatial layers with validated CSV environmental data ingestion.
           </p>
         </div>
 

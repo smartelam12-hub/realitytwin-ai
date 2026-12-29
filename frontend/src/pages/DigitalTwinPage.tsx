@@ -42,7 +42,7 @@ export const DigitalTwinPage: React.FC<{ zones: Zone[] }> = ({ zones }) => {
   const [durationHours, setDurationHours] = useState(3);
   const [layers, setLayers] = useState<LayerVisibility>(DEFAULT_LAYERS);
   const [cameraPreset, setCameraPreset] = useState<CameraPresetKey | null>('overview');
-  const [viewMode, setViewMode] = useState<'cesium3d' | 'google3d' | 'threejs'>('cesium3d');
+  const [viewMode, setViewMode] = useState<'cesium3d' | 'google3d' | 'threejs'>('threejs');
 
   const dynamicZones = useMemo(
     () => zones.map((z) => computeDynamicZone(z, rainfallMm, durationHours)),
@@ -72,12 +72,12 @@ export const DigitalTwinPage: React.FC<{ zones: Zone[] }> = ({ zones }) => {
       {/* Header + Rainfall Controls */}
       <div className="flex flex-col justify-between gap-4 xl:flex-row xl:items-end">
         <div>
-          <span className="inline-block rounded-full border border-cyan-500/30 bg-cyan-500/10 px-2.5 py-0.5 text-[11px] font-medium text-cyan-300">
-            Phase 2 — Enhanced 3D Digital Twin
-          </span>
-          <h1 className="font-display mt-1.5 text-2xl font-bold text-white">3D Digital Twin Engine</h1>
+          <p className="text-[11px] font-semibold uppercase tracking-widest text-sky-400">
+            Terrain Hydrology Engine
+          </p>
+          <h1 className="font-display mt-1 text-2xl font-bold text-white">3D Digital Twin</h1>
           <p className="mt-1 text-sm text-slate-400">
-            Elevation heightfield, flood-reactive road segments, drainage network, rain particles, and live zone risk scoring.
+            Elevation heightfield, flood-reactive road corridors, stormwater drainage network, dynamic rainfall, and live sector risk scoring.
           </p>
         </div>
 

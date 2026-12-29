@@ -1,41 +1,99 @@
 @import "tailwindcss";
 
 @theme {
-  --font-sans: "Inter", system-ui, -apple-system, sans-serif;
-  --font-display: "Space Grotesk", "Inter", system-ui, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --font-sans: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-display: "Plus Jakarta Sans", "Inter", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 }
 
 :root {
   color-scheme: dark;
+  --surface-canvas: #090d14;
+  --surface-base: #0d131f;
+  --surface-raised: #111827;
+  --surface-hover: #162033;
+  --border-subtle: rgba(148, 163, 184, 0.12);
+  --border-strong: rgba(148, 163, 184, 0.22);
+  --accent: #0ea5e9;
+  --accent-soft: rgba(14, 165, 233, 0.12);
+}
+
+html {
+  background-color: var(--surface-canvas);
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
 }
 
 body {
   font-family: var(--font-sans);
-  background:
-    radial-gradient(circle at 15% 0%, rgba(14, 165, 233, 0.12), transparent 36%),
-    radial-gradient(circle at 85% 10%, rgba(34, 211, 238, 0.08), transparent 32%),
-    #070b14;
+  background-color: var(--surface-canvas);
+  color: #e2e8f0;
   min-height: 100vh;
 }
 
 .font-display {
   font-family: var(--font-display);
+  letter-spacing: -0.02em;
 }
 
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Primary surface card — crisp hairline, no heavy glow */
 .glass-panel {
-  background: rgba(13, 20, 36, 0.72);
-  border: 1px solid rgba(148, 163, 184, 0.14);
-  backdrop-filter: blur(14px);
+  background: var(--surface-base);
+  border: 1px solid var(--border-subtle);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
 }
 
 .glass-panel-hover {
-  transition: border-color 0.2s ease, transform 0.2s ease, background-color 0.2s ease;
+  transition: border-color 180ms ease, background-color 180ms ease, transform 180ms ease, box-shadow 180ms ease;
 }
 
 .glass-panel-hover:hover {
-  border-color: rgba(34, 211, 238, 0.35);
-  background: rgba(15, 23, 42, 0.85);
+  border-color: var(--border-strong);
+  background: var(--surface-raised);
+  transform: translateY(-1px);
+  box-shadow: 0 8px 24px -12px rgba(0, 0, 0, 0.65);
+}
+
+/* Tactile button press */
+button:not(:disabled):active,
+a[class*="bg-"]:active {
+  transform: translateY(0.5px);
+}
+
+/* Visible accessible focus ring */
+:focus-visible {
+  outline: 2px solid #38bdf8;
+  outline-offset: 2px;
+}
+
+/* Subtle range input styling */
+input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 5px;
+  border-radius: 999px;
+  background: rgba(51, 65, 85, 0.85);
+  cursor: pointer;
+}
+
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 999px;
+  background: #38bdf8;
+  border: 2px solid #090d14;
+  box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.5);
+  transition: transform 140ms ease, background-color 140ms ease;
+}
+
+input[type="range"]::-webkit-slider-thumb:hover {
+  transform: scale(1.15);
+  background: #7dd3fc;
 }
 
 /* Subtle custom scrollbar */
@@ -44,12 +102,18 @@ body {
   height: 6px;
 }
 ::-webkit-scrollbar-track {
-  background: rgba(15, 23, 42, 0.4);
+  background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(71, 85, 105, 0.65);
+  background: rgba(71, 85, 105, 0.55);
   border-radius: 999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(34, 211, 238, 0.6);
+  background: rgba(100, 116, 139, 0.85);
+}
+
+/* Cesium credit bar compactness */
+.cesium-widget-credits {
+  font-size: 9px !important;
+  opacity: 0.72;
 }

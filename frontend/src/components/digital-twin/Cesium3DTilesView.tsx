@@ -194,7 +194,7 @@ export const Cesium3DTilesView: React.FC<Cesium3DTilesViewProps> = ({
             .catch(() => {
               if (!cancelled) {
                 setError(
-                  'Failed to load Google Photorealistic 3D Tiles. In Google Cloud Console, enable "Map Tiles API", verify billing is active, and allow referrer http://localhost:5173/*.'
+                  'Google Photorealistic 3D Tiles could not load. Verify billing is active on your Google Cloud project, "Map Tiles API" is enabled, and HTTP referrers allow https://smartelam12-hub.github.io/* and http://localhost:5174/*. Switch to "3D Flood Terrain" for an instant local 3D rainwater view.'
                 );
                 setLoading(false);
               }

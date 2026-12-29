@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowRight, Box, Lock, Mail, ShieldCheck, User } from 'lucide-react';
+import { ArrowRight, CloudRain, Layers, Lock, Mail, Route, User } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
+import { RainCanvasOverlay } from '../components/digital-twin/RainCanvasOverlay';
 
 export const LoginPage: React.FC = () => {
   const { signIn, signUp, enterDemoMode, supabaseReady } = useAuth();
@@ -36,62 +37,102 @@ export const LoginPage: React.FC = () => {
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center p-4 sm:p-8">
-      <div className="grid w-full max-w-5xl overflow-hidden rounded-2xl border border-slate-800/90 bg-[#0b1220]/90 shadow-2xl backdrop-blur-xl lg:grid-cols-2">
-        {/* Left brand panel */}
-        <div className="relative flex flex-col justify-between bg-gradient-to-br from-slate-900 via-[#0b172a] to-[#081221] p-8 sm:p-10">
-          <div>
-            <div className="inline-flex items-center gap-2.5 rounded-full border border-cyan-500/30 bg-cyan-500/10 px-3 py-1 text-xs font-medium text-cyan-300">
-              <Box className="h-3.5 w-3.5" />
-              M.Sc. Computer Science Major Project
-            </div>
-            <h1 className="font-display mt-6 text-3xl font-bold tracking-tight text-white sm:text-4xl">
-              RealityTwin AI
-            </h1>
-            <p className="mt-3 text-sm leading-relaxed text-slate-300">
-              Intelligent Real-World Digital Twin &amp; Predictive Urban Flood Simulation Platform.
-              Explore 3D city zones, run rainfall stress tests, inspect AI risk scores, and plan safer routes.
-            </p>
-          </div>
+    <div className="grid min-h-screen bg-[#090d14] lg:grid-cols-12">
+      {/* Left showcase panel */}
+      <div className="relative flex flex-col justify-between overflow-hidden border-b border-slate-800/80 bg-[#0b1220] p-8 sm:p-12 lg:col-span-7 lg:border-b-0 lg:border-r">
+        {/* Subtle live rain canvas for realistic atmospheric depth */}
+        <RainCanvasOverlay rainfallMm={72} enabled={true} />
 
-          <div className="mt-10 space-y-3 border-t border-slate-800/80 pt-6 text-xs text-slate-400">
-            <div className="flex items-center gap-2.5">
-              <ShieldCheck className="h-4 w-4 text-cyan-400" />
-              <span>Supabase Auth &amp; PostGIS-ready database schema</span>
-            </div>
-            <div className="flex items-center gap-2.5">
-              <Box className="h-4 w-4 text-blue-400" />
-              <span>Interactive Three.js 3D city engine &amp; risk overlay</span>
-            </div>
-            <p className="pt-2 text-[11px] text-slate-500">
-              Research prototype: initial simulations run on clearly labeled synthetic demo data.
+        {/* Subtle topographic grid backdrop */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 opacity-[0.18]"
+          style={{
+            backgroundImage:
+              'linear-gradient(to right, rgba(148,163,184,0.18) 1px, transparent 1px), linear-gradient(to bottom, rgba(148,163,184,0.18) 1px, transparent 1px)',
+            backgroundSize: '48px 48px',
+          }}
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#090d14] via-[#0b1220]/70 to-transparent"
+        />
+
+        {/* Brand mark */}
+        <div className="relative z-10 flex items-center gap-3">
+          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-sky-500 text-slate-950">
+            <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M12 2L3 7l9 5 9-5-9-5z" />
+              <path d="M3 12l9 5 9-5" />
+              <path d="M3 17l9 5 9-5" />
+            </svg>
+          </div>
+          <div>
+            <p className="font-display text-base font-bold text-white">RealityTwin</p>
+            <p className="text-[10px] font-medium uppercase tracking-widest text-slate-400">
+              Urban Hydrology &amp; Flood Twin
             </p>
           </div>
         </div>
 
-        {/* Right form panel */}
-        <div className="flex flex-col justify-center p-8 sm:p-10">
-          <div className="mb-6 flex items-center justify-between">
+        {/* Hero statement */}
+        <div className="relative z-10 my-12 max-w-xl lg:my-0">
+          <p className="text-xs font-semibold uppercase tracking-widest text-sky-400">
+            Spatial Flood Intelligence
+          </p>
+          <h1 className="font-display mt-3 text-3xl font-bold leading-[1.12] tracking-tight text-white sm:text-5xl">
+            Simulate rainfall and surface flooding before it reaches the street.
+          </h1>
+          <p className="mt-4 text-sm leading-relaxed text-slate-300 sm:text-base">
+            Model rising water elevation across 3D city terrain, inspect stormwater drainage capacity, evaluate corridor closures, and generate evacuation routes in one unified command workspace.
+          </p>
+
+          <div className="mt-8 grid gap-4 border-t border-slate-800/90 pt-7 sm:grid-cols-3">
             <div>
-              <h2 className="font-display text-2xl font-semibold text-white">
-                {mode === 'login' ? 'Sign in' : 'Create account'}
-              </h2>
-              <p className="mt-1 text-xs text-slate-400">
-                {supabaseReady
-                  ? 'Connected to Supabase Auth'
-                  : 'Supabase keys not set — Demo Mode available'}
-              </p>
+              <div className="flex items-center gap-2 text-xs font-medium text-slate-400">
+                <CloudRain className="h-3.5 w-3.5 text-sky-400" />
+                Rainfall Engine
+              </div>
+              <p className="font-display mt-1 text-lg font-semibold text-white">0–200 mm</p>
+              <p className="text-[11px] text-slate-500">Dynamic surface water</p>
             </div>
-            <button
-              type="button"
-              onClick={() => {
-                setMode(mode === 'login' ? 'register' : 'login');
-                setError(null);
-              }}
-              className="text-xs font-medium text-cyan-400 hover:text-cyan-300"
-            >
-              {mode === 'login' ? 'Register' : 'Sign in instead'}
-            </button>
+            <div>
+              <div className="flex items-center gap-2 text-xs font-medium text-slate-400">
+                <Layers className="h-3.5 w-3.5 text-sky-400" />
+                3D Twin &amp; GIS
+              </div>
+              <p className="font-display mt-1 text-lg font-semibold text-white">5 Flood Zones</p>
+              <p className="text-[11px] text-slate-500">Elevation &amp; drainage mesh</p>
+            </div>
+            <div>
+              <div className="flex items-center gap-2 text-xs font-medium text-slate-400">
+                <Route className="h-3.5 w-3.5 text-sky-400" />
+                Road Status
+              </div>
+              <p className="font-display mt-1 text-lg font-semibold text-white">Live Routing</p>
+              <p className="text-[11px] text-slate-500">Flooded corridor alerts</p>
+            </div>
+          </div>
+        </div>
+
+        {/* Bottom footnote */}
+        <p className="relative z-10 text-[11px] text-slate-500">
+          RealityTwin Platform · Urban Flood &amp; Infrastructure Simulation
+        </p>
+      </div>
+
+      {/* Right auth panel */}
+      <div className="flex flex-col justify-center p-8 sm:p-12 lg:col-span-5">
+        <div className="mx-auto w-full max-w-sm">
+          <div className="mb-7">
+            <h2 className="font-display text-2xl font-bold text-white">
+              {mode === 'login' ? 'Sign in to workspace' : 'Create analyst account'}
+            </h2>
+            <p className="mt-1.5 text-xs text-slate-400">
+              {supabaseReady
+                ? 'Authenticate with your organization credentials or launch the sandbox workspace.'
+                : 'Launch the live simulation workspace directly below.'}
+            </p>
           </div>
 
           <form onSubmit={handleSubmit} className="space-y-4">
@@ -105,15 +146,15 @@ export const LoginPage: React.FC = () => {
                     required
                     value={fullName}
                     onChange={(e) => setFullName(e.target.value)}
-                    placeholder="Suresh K."
-                    className="w-full rounded-lg border border-slate-700/80 bg-slate-950/70 py-2 pl-9 pr-3 text-sm text-white placeholder-slate-500 outline-none focus:border-cyan-500"
+                    placeholder="Alex Morgan"
+                    className="w-full rounded-lg border border-slate-700/80 bg-[#0d131f] py-2.5 pl-9 pr-3 text-sm text-white placeholder-slate-500 transition focus:border-sky-500 focus:outline-none"
                   />
                 </div>
               </div>
             )}
 
             <div>
-              <label className="mb-1.5 block text-xs font-medium text-slate-300">Email</label>
+              <label className="mb-1.5 block text-xs font-medium text-slate-300">Work Email</label>
               <div className="relative">
                 <Mail className="absolute left-3 top-2.5 h-4 w-4 text-slate-500" />
                 <input
@@ -121,8 +162,8 @@ export const LoginPage: React.FC = () => {
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="researcher@realitytwin.ai"
-                  className="w-full rounded-lg border border-slate-700/80 bg-slate-950/70 py-2 pl-9 pr-3 text-sm text-white placeholder-slate-500 outline-none focus:border-cyan-500"
+                  placeholder="analyst@realitytwin.io"
+                  className="w-full rounded-lg border border-slate-700/80 bg-[#0d131f] py-2.5 pl-9 pr-3 text-sm text-white placeholder-slate-500 transition focus:border-sky-500 focus:outline-none"
                 />
               </div>
             </div>
@@ -138,13 +179,13 @@ export const LoginPage: React.FC = () => {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="••••••••"
-                  className="w-full rounded-lg border border-slate-700/80 bg-slate-950/70 py-2 pl-9 pr-3 text-sm text-white placeholder-slate-500 outline-none focus:border-cyan-500"
+                  className="w-full rounded-lg border border-slate-700/80 bg-[#0d131f] py-2.5 pl-9 pr-3 text-sm text-white placeholder-slate-500 transition focus:border-sky-500 focus:outline-none"
                 />
               </div>
             </div>
 
             {error && (
-              <div className="rounded-lg border border-rose-500/40 bg-rose-500/10 px-3 py-2 text-xs text-rose-200">
+              <div className="rounded-lg border border-red-500/35 bg-red-500/10 px-3 py-2 text-xs text-red-200">
                 {error}
               </div>
             )}
@@ -152,14 +193,14 @@ export const LoginPage: React.FC = () => {
             <button
               type="submit"
               disabled={busy}
-              className="flex w-full items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-cyan-500 to-blue-600 py-2.5 text-sm font-semibold text-white shadow-lg shadow-cyan-500/20 transition hover:brightness-110 disabled:opacity-60"
+              className="flex w-full items-center justify-center gap-2 rounded-lg bg-sky-500 py-2.5 text-sm font-semibold text-slate-950 transition hover:bg-sky-400 disabled:opacity-60"
             >
-              {busy ? 'Authenticating...' : mode === 'login' ? 'Sign In' : 'Create Account'}
+              {busy ? 'Signing in...' : mode === 'login' ? 'Sign In' : 'Create Account'}
               <ArrowRight className="h-4 w-4" />
             </button>
           </form>
 
-          <div className="my-5 flex items-center gap-3 text-[11px] uppercase tracking-wider text-slate-500">
+          <div className="my-5 flex items-center gap-3 text-[11px] uppercase tracking-wider text-slate-600">
             <span className="h-px flex-1 bg-slate-800" />
             or
             <span className="h-px flex-1 bg-slate-800" />
@@ -168,10 +209,25 @@ export const LoginPage: React.FC = () => {
           <button
             type="button"
             onClick={handleDemo}
-            className="w-full rounded-lg border border-cyan-500/40 bg-cyan-500/10 py-2.5 text-sm font-medium text-cyan-200 transition hover:bg-cyan-500/20"
+            className="flex w-full items-center justify-center gap-2 rounded-lg border border-slate-700 bg-[#0d131f] py-2.5 text-sm font-medium text-slate-100 transition hover:border-sky-500/50 hover:bg-[#111827]"
           >
-            Enter Live Demo Dashboard
+            Enter Simulation Workspace
+            <ArrowRight className="h-4 w-4 text-sky-400" />
           </button>
+
+          <p className="mt-6 text-center text-xs text-slate-500">
+            {mode === 'login' ? 'Need an account?' : 'Already have an account?'}{' '}
+            <button
+              type="button"
+              onClick={() => {
+                setMode(mode === 'login' ? 'register' : 'login');
+                setError(null);
+              }}
+              className="font-medium text-sky-400 hover:text-sky-300"
+            >
+              {mode === 'login' ? 'Create one' : 'Sign in'}
+            </button>
+          </p>
         </div>
       </div>
     </div>

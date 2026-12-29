@@ -159,7 +159,7 @@ export const GoogleMap3D: React.FC<GoogleMap3DProps> = ({
 
     win.gm_authFailure = () => {
       setError(
-        'Google Maps rejected the API key. Enable "Maps JavaScript API" and link billing in Google Cloud Console (and allow referrer http://localhost:5173/*).'
+        'Google Maps rejected the API key. Enable "Maps JavaScript API", link active billing, and allow referrers https://smartelam12-hub.github.io/* and http://localhost:5174/*.'
       );
       setLoading(false);
     };
