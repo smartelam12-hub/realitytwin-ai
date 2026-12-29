@@ -1,0 +1,107 @@
+{
+  "trained": true,
+  "trained_at": "2026-12-28T15:23:46.317469+00:00",
+  "data_source": "synthetic_benchmark_2000",
+  "disclaimer": "Metrics evaluated on a held-out 20% split of the specified dataset. If data_source is synthetic_benchmark_2000, replace with real labeled flood records before claiming real-world accuracy.",
+  "labels": [
+    "Low",
+    "Moderate",
+    "High",
+    "Critical"
+  ],
+  "features": [
+    "rainfall_mm",
+    "duration_hours",
+    "elevation",
+    "slope_deg",
+    "drainage_capacity",
+    "distance_to_water_m"
+  ],
+  "training_samples": 1600,
+  "test_samples": 400,
+  "best_model": "Random Forest",
+  "models": [
+    {
+      "model_name": "Random Forest",
+      "accuracy": 0.8275,
+      "precision_macro": 0.6228,
+      "recall_macro": 0.6332,
+      "f1_macro": 0.6276,
+      "confusion_matrix": [
+        [
+          89,
+          11,
+          0,
+          0
+        ],
+        [
+          17,
+          150,
+          11,
+          0
+        ],
+        [
+          0,
+          23,
+          92,
+          0
+        ],
+        [
+          0,
+          0,
+          7,
+          0
+        ]
+      ],
+      "feature_importance": {
+        "rainfall_mm": 0.4571,
+        "duration_hours": 0.11,
+        "elevation": 0.1652,
+        "slope_deg": 0.0722,
+        "drainage_capacity": 0.0943,
+        "distance_to_water_m": 0.1012
+      }
+    },
+    {
+      "model_name": "XGBoost",
+      "accuracy": 0.82,
+      "precision_macro": 0.6154,
+      "recall_macro": 0.633,
+      "f1_macro": 0.6238,
+      "confusion_matrix": [
+        [
+          92,
+          8,
+          0,
+          0
+        ],
+        [
+          15,
+          143,
+          20,
+          0
+        ],
+        [
+          0,
+          22,
+          93,
+          0
+        ],
+        [
+          0,
+          0,
+          7,
+          0
+        ]
+      ],
+      "feature_importance": {
+        "rainfall_mm": 0.4393,
+        "duration_hours": 0.1121,
+        "elevation": 0.187,
+        "slope_deg": 0.0567,
+        "drainage_capacity": 0.1014,
+        "distance_to_water_m": 0.1034
+      }
+    }
+  ]
+}
