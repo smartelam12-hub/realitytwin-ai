@@ -79,14 +79,14 @@ export const DashboardPage: React.FC<{ data: DashboardData; backendOnline: boole
         <div className="flex shrink-0 flex-wrap gap-2.5">
           <Link
             to="/map"
-            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700/80 bg-[#0d131f] px-3.5 py-2 text-xs font-medium text-slate-200 transition hover:border-slate-600 hover:bg-[#111827] hover:text-white"
+            className="liquid-btn-secondary rounded-xl px-4 py-2 text-xs"
           >
-            <Globe className="h-3.5 w-3.5 text-sky-400" />
+            <Globe className="h-3.5 w-3.5 text-sky-300" />
             3D Rain Map
           </Link>
           <Link
             to="/digital-twin"
-            className="inline-flex items-center gap-1.5 rounded-lg bg-sky-500 px-3.5 py-2 text-xs font-semibold text-slate-950 transition hover:bg-sky-400"
+            className="liquid-btn rounded-xl px-4 py-2 text-xs"
           >
             Open 3D Twin
             <ArrowUpRight className="h-3.5 w-3.5" />

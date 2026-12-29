@@ -96,10 +96,10 @@ export const MapViewPage: React.FC<{ zones: Zone[] }> = ({ zones }) => {
                 key={p.label}
                 type="button"
                 onClick={() => setRainfallMm(p.mm)}
-                className={`rounded-md border px-2 py-1 text-[11px] font-medium transition ${
+                className={`rounded-lg px-2.5 py-1 text-[11px] font-medium transition ${
                   Math.abs(rainfallMm - p.mm) <= 10
-                    ? 'border-sky-500/50 bg-sky-500/15 text-sky-200'
-                    : 'border-slate-800 bg-[#0a0f19] text-slate-400 hover:border-slate-700 hover:text-white'
+                    ? 'liquid-btn'
+                    : 'liquid-btn-secondary'
                 }`}
               >
                 {p.label}
@@ -124,10 +124,10 @@ export const MapViewPage: React.FC<{ zones: Zone[] }> = ({ zones }) => {
               key={item.id}
               type="button"
               onClick={() => setEngine(item.id)}
-              className={`rounded-lg px-3 py-1.5 text-xs font-medium transition ${
+              className={`rounded-lg px-3 py-1.5 text-xs transition ${
                 engine === item.id
-                  ? 'bg-sky-500/15 text-sky-200 ring-1 ring-inset ring-sky-500/35'
-                  : 'text-slate-400 hover:bg-slate-800/60 hover:text-white'
+                  ? 'liquid-btn'
+                  : 'liquid-btn-secondary'
               }`}
             >
               {item.label}

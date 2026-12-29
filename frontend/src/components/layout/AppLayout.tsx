@@ -77,6 +77,7 @@ export const AppLayout: React.FC<{ backendOnline?: boolean }> = ({ backendOnline
   const location = useLocation();
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
+  const logoSrc = `${import.meta.env.BASE_URL}logo.jpg`;
   const meta = ROUTE_TITLES[location.pathname] || { section: 'Operations', title: 'Command Overview' };
 
   const handleSignOut = async () => {
@@ -86,47 +87,43 @@ export const AppLayout: React.FC<{ backendOnline?: boolean }> = ({ backendOnline
 
   const sidebarContent = (
     <div className="flex h-full flex-col">
-      {/* Brand header */}
-      <div className="flex h-16 items-center gap-3 border-b border-slate-800/80 px-5">
-        <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-sky-500 text-slate-950">
-          <svg viewBox="0 0 24 24" className="h-4.5 w-4.5" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M12 2L3 7l9 5 9-5-9-5z" />
-            <path d="M3 12l9 5 9-5" />
-            <path d="M3 17l9 5 9-5" />
-          </svg>
+      {/* Brand Header with RealityTwin Emblem Logo */}
+      <div className="flex h-[74px] items-center gap-3 border-b border-sky-200/10 px-4">
+        <div className="liquid-logo-ring shrink-0">
+          <img
+            src={logoSrc}
+            alt="RealityTwin"
+            className="h-10 w-10 rounded-full object-cover bg-[#030812]"
+          />
         </div>
         <div className="min-w-0">
-          <p className="font-display truncate text-[15px] font-bold leading-tight text-white">
-            RealityTwin
+          <p className="font-display truncate text-[16px] font-bold leading-tight tracking-tight text-white">
+            Reality<span className="text-sky-300">Twin</span>
           </p>
-          <p className="truncate text-[10px] font-medium uppercase tracking-wider text-slate-400">
-            Flood Ops Platform
+          <p className="truncate text-[10px] font-medium tracking-wider text-sky-200/60">
+            Predict Tomorrow
           </p>
         </div>
       </div>
 
-      {/* Grouped navigation */}
+      {/* Animated Liquid Glass Navigation */}
       <nav className="flex-1 space-y-5 overflow-y-auto px-3 py-5">
         {NAV_GROUPS.map((group) => (
           <div key={group.label}>
-            <p className="mb-1.5 px-3 text-[10px] font-semibold uppercase tracking-widest text-slate-500">
+            <p className="mb-1.5 px-3 text-[10px] font-semibold uppercase tracking-[0.14em] text-sky-200/45">
               {group.label}
             </p>
-            <div className="space-y-0.5">
+            <div className="space-y-1">
               {group.items.map(({ to, label, icon: Icon }) => (
                 <NavLink
                   key={to}
                   to={to}
                   onClick={() => setSidebarOpen(false)}
                   className={({ isActive }) =>
-                    `group flex items-center gap-2.5 rounded-lg px-3 py-2 text-[13px] font-medium transition-colors ${
-                      isActive
-                        ? 'bg-sky-500/12 text-sky-300 ring-1 ring-inset ring-sky-500/25'
-                        : 'text-slate-400 hover:bg-slate-800/50 hover:text-slate-100'
-                    }`
+                    `liquid-nav-item ${isActive ? 'liquid-nav-item-active' : ''}`
                   }
                 >
-                  <Icon className="h-4 w-4 shrink-0 opacity-90" />
+                  <Icon className="h-4 w-4 shrink-0" />
                   <span className="truncate">{label}</span>
                 </NavLink>
               ))}
@@ -135,17 +132,17 @@ export const AppLayout: React.FC<{ backendOnline?: boolean }> = ({ backendOnline
         ))}
       </nav>
 
-      {/* Account footer */}
-      <div className="border-t border-slate-800/80 p-3.5">
-        <div className="mb-2.5 flex items-center gap-2.5 rounded-lg border border-slate-800/80 bg-[#0a0f19] p-2.5">
-          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-slate-800 text-xs font-semibold text-sky-300">
+      {/* Account Footer */}
+      <div className="border-t border-sky-200/10 p-3.5">
+        <div className="glass-panel mb-2.5 flex items-center gap-2.5 rounded-xl p-2.5">
+          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-sky-300/35 bg-gradient-to-br from-blue-600/60 to-cyan-500/40 text-xs font-semibold text-white">
             {getInitials(user?.fullName, user?.email)}
           </div>
           <div className="min-w-0 flex-1">
-            <p className="truncate text-xs font-semibold text-slate-100">
+            <p className="truncate text-xs font-semibold text-white">
               {user?.fullName || 'Operations Analyst'}
             </p>
-            <p className="truncate text-[11px] text-slate-500">
+            <p className="truncate text-[11px] text-sky-200/60">
               {user?.isDemo ? 'Simulation Workspace' : user?.email}
             </p>
           </div>
@@ -153,7 +150,7 @@ export const AppLayout: React.FC<{ backendOnline?: boolean }> = ({ backendOnline
         <button
           type="button"
           onClick={handleSignOut}
-          className="flex w-full items-center justify-center gap-2 rounded-lg border border-slate-800 py-1.5 text-xs font-medium text-slate-400 transition hover:border-slate-700 hover:bg-slate-800/60 hover:text-slate-100"
+          className="liquid-btn-secondary w-full rounded-xl py-2 text-xs"
         >
           <LogOut className="h-3.5 w-3.5" />
           Sign Out
@@ -163,25 +160,32 @@ export const AppLayout: React.FC<{ backendOnline?: boolean }> = ({ backendOnline
   );
 
   return (
-    <div className="flex min-h-screen bg-[#090d14] text-slate-100">
-      {/* Desktop Sidebar */}
-      <aside className="hidden w-60 shrink-0 border-r border-slate-800/80 bg-[#0b1019] lg:block">
+    <div className="relative flex min-h-screen text-slate-100">
+      {/* Ambient liquid light orbs refracting behind frosted glass */}
+      <div className="liquid-ambient" aria-hidden="true">
+        <div className="liquid-orb liquid-orb-1" />
+        <div className="liquid-orb liquid-orb-2" />
+        <div className="liquid-orb liquid-orb-3" />
+      </div>
+
+      {/* Desktop Liquid Glass Sidebar */}
+      <aside className="glass-chrome relative z-20 hidden w-[248px] shrink-0 border-r lg:block">
         <div className="sticky top-0 h-screen">{sidebarContent}</div>
       </aside>
 
-      {/* Mobile Sidebar */}
+      {/* Mobile Liquid Glass Sidebar */}
       {sidebarOpen && (
         <div className="fixed inset-0 z-50 flex lg:hidden">
           <div
-            className="fixed inset-0 bg-black/75 backdrop-blur-sm"
+            className="fixed inset-0 bg-[#02060f]/70 backdrop-blur-md"
             onClick={() => setSidebarOpen(false)}
           />
-          <aside className="relative z-10 w-64 border-r border-slate-800 bg-[#0b1019]">
+          <aside className="glass-chrome relative z-10 w-64 border-r">
             <button
               type="button"
               onClick={() => setSidebarOpen(false)}
               aria-label="Close navigation menu"
-              className="absolute right-3 top-4 rounded-lg p-1.5 text-slate-400 hover:bg-slate-800 hover:text-white"
+              className="liquid-btn-secondary absolute right-3 top-4 rounded-lg p-1.5"
             >
               <X className="h-4 w-4" />
             </button>
@@ -191,37 +195,37 @@ export const AppLayout: React.FC<{ backendOnline?: boolean }> = ({ backendOnline
       )}
 
       {/* Main Content */}
-      <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-slate-800/80 bg-[#090d14]/90 px-4 backdrop-blur-md sm:px-6">
+      <div className="relative z-10 flex min-w-0 flex-1 flex-col">
+        <header className="glass-header sticky top-0 z-30 flex h-[74px] items-center justify-between border-b px-4 sm:px-6">
           <div className="flex items-center gap-3">
             <button
               type="button"
               onClick={() => setSidebarOpen(true)}
               aria-label="Open navigation menu"
-              className="rounded-lg border border-slate-800 p-2 text-slate-300 transition hover:bg-slate-800/60 lg:hidden"
+              className="liquid-btn-secondary rounded-xl p-2 lg:hidden"
             >
               <Menu className="h-4 w-4" />
             </button>
             <div className="flex items-center gap-2 text-xs">
-              <span className="hidden text-slate-500 sm:inline">{meta.section}</span>
-              <span className="hidden text-slate-700 sm:inline">/</span>
+              <span className="hidden text-sky-200/55 sm:inline">{meta.section}</span>
+              <span className="hidden text-sky-200/25 sm:inline">/</span>
               <span className="font-display text-sm font-semibold text-white">{meta.title}</span>
             </div>
           </div>
 
           <div className="flex items-center gap-3">
-            <div className="hidden items-center gap-2 rounded-full border border-slate-800 bg-[#0d131f] px-3 py-1.5 text-[11px] font-medium text-slate-300 sm:flex">
+            <div className="glass-panel hidden items-center gap-2 rounded-full px-3.5 py-1.5 text-[11px] font-medium text-sky-100 sm:flex">
               <span
-                className={`h-1.5 w-1.5 rounded-full ${
+                className={`pulse-dot h-1.5 w-1.5 rounded-full ${
                   backendOnline ? 'bg-emerald-400' : 'bg-sky-400'
                 }`}
               />
-              <span>{backendOnline ? 'Live Telemetry API' : 'Local Simulation Engine'}</span>
+              <span>{backendOnline ? 'Live Telemetry API' : 'Simulation Engine Ready'}</span>
             </div>
             <button
               type="button"
               onClick={() => navigate('/simulation')}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-sky-500 px-3.5 py-2 text-xs font-semibold text-slate-950 transition hover:bg-sky-400"
+              className="liquid-btn rounded-xl px-4 py-2 text-xs"
             >
               <Play className="h-3 w-3 fill-current" />
               Run Simulation
