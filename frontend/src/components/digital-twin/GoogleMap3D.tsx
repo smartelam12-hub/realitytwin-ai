@@ -1,8 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { AlertCircle, CloudRain, Loader2 } from 'lucide-react';
+import { CloudRain, Loader2 } from 'lucide-react';
 import type { RiskCategory, Zone } from '../../types';
 import type { CameraPresetKey } from '../../utils/cityModel';
 import { RainCanvasOverlay } from './RainCanvasOverlay';
+import { SATELLITE_CITIES, SatelliteMapFallback } from './SatelliteMapFallback';
 
 interface GoogleMap3DProps {
   zones: Zone[];
@@ -71,7 +72,8 @@ interface Map3DEl extends HTMLElement {
 }
 
 interface GMaps3DLib {
-  Map3DElement: new (opts: Record<string, unknown>) => Map3DEl;
+  Map3DElement?: new (opts: Record<string, unknown>) => Map3DEl;
+  MapMode?: { SATELLITE?: unknown; HYBRID?: unknown };
   Polygon3DElement?: new (opts: Record<string, unknown>) => HTMLElement & {
     outerCoordinates?: Array<{ lat: number; lng: number; altitude: number }>;
   };
@@ -82,11 +84,6 @@ interface GMapsWindow extends Window {
   google?: {
     maps: {
       importLibrary?: (lib: string) => Promise<GMaps3DLib>;
-      Map?: new (el: HTMLElement, opts: Record<string, unknown>) => unknown;
-      Polygon?: new (opts: Record<string, unknown>) => {
-        setMap: (map: unknown) => void;
-        addListener: (event: string, cb: () => void) => void;
-      };
     };
   };
   gm_authFailure?: () => void;
@@ -108,14 +105,14 @@ function loadGoogleMapsBeta(apiKey: string): Promise<void> {
       return;
     }
     const script = document.createElement('script');
-    script.src = `https://maps.googleapis.com/maps/api/js?key=${encodeURIComponent(apiKey)}&v=beta&libraries=maps3d`;
+    script.src = `https://maps.googleapis.com/maps/api/js?key=${encodeURIComponent(apiKey)}&v=beta&loading=async&libraries=maps3d`;
     script.async = true;
     script.defer = true;
     script.setAttribute('data-google-maps-3d', 'realitytwin');
     script.onload = () => resolve();
     script.onerror = () => {
       scriptPromise = null;
-      reject(new Error('Could not reach Google Maps 3D API. Check network and API key settings.'));
+      reject(new Error('Could not reach Google Maps 3D API.'));
     };
     document.head.appendChild(script);
   });
@@ -145,11 +142,12 @@ export const GoogleMap3D: React.FC<GoogleMap3DProps> = ({
   const map3DRef = useRef<Map3DEl | null>(null);
   const libRef = useRef<GMaps3DLib | null>(null);
   const overlaysRef = useRef<HTMLElement[]>([]);
+  const [fallbackCity, setFallbackCity] = useState(SATELLITE_CITIES[0]);
 
   const apiKey = import.meta.env.VITE_GOOGLE_MAPS_API_KEY as string | undefined;
   const [loading, setLoading] = useState(Boolean(apiKey));
-  const [error, setError] = useState<string | null>(
-    apiKey ? null : 'VITE_GOOGLE_MAPS_API_KEY is not set in frontend/.env.'
+  const [fallbackReason, setFallbackReason] = useState<string | null>(
+    apiKey ? null : 'Google Maps API key not set — showing free 3D Satellite imagery.'
   );
 
   useEffect(() => {
@@ -158,29 +156,40 @@ export const GoogleMap3D: React.FC<GoogleMap3DProps> = ({
     const win = window as GMapsWindow;
 
     win.gm_authFailure = () => {
-      setError(
-        'Google Maps rejected the API key. Enable "Maps JavaScript API", link active billing, and allow referrers https://smartelam12-hub.github.io/* and http://localhost:5174/*.'
-      );
-      setLoading(false);
+      if (!cancelled) {
+        setFallbackReason('Google Maps authentication failed — showing free 3D Satellite imagery.');
+        setLoading(false);
+      }
     };
 
     loadGoogleMapsBeta(apiKey)
       .then(async () => {
-        if (cancelled || !hostRef.current || !win.google?.maps?.importLibrary) return;
-        const maps3d = await win.google.maps.importLibrary('maps3d');
         if (cancelled || !hostRef.current) return;
+        const importLib = win.google?.maps?.importLibrary;
+        if (!importLib) {
+          throw new Error('Google Maps importLibrary unavailable');
+        }
+        const maps3d = await importLib('maps3d');
+        if (cancelled || !hostRef.current) return;
+        if (!maps3d || typeof maps3d.Map3DElement !== 'function') {
+          throw new Error('Google Maps3DElement is unavailable for this key or browser.');
+        }
 
         libRef.current = maps3d;
         hostRef.current.innerHTML = '';
 
         const initial = CAMERA_3D_PRESETS.overview;
-        const map3D = new maps3d.Map3DElement({
+        const mapOptions: Record<string, unknown> = {
           center: initial.center,
           tilt: initial.tilt,
           range: initial.range,
           heading: initial.heading,
-          mode: 'SATELLITE',
-        });
+        };
+        if (maps3d.MapMode?.SATELLITE) {
+          mapOptions.mode = maps3d.MapMode.SATELLITE;
+        }
+
+        const map3D = new maps3d.Map3DElement(mapOptions);
         map3D.style.display = 'block';
         map3D.style.width = '100%';
         map3D.style.height = '100%';
@@ -191,7 +200,11 @@ export const GoogleMap3D: React.FC<GoogleMap3DProps> = ({
       })
       .catch((err) => {
         if (!cancelled) {
-          setError(err instanceof Error ? err.message : 'Unable to initialize Photorealistic 3D Map.');
+          setFallbackReason(
+            err instanceof Error
+              ? `${err.message} — showing free 3D Satellite imagery.`
+              : 'Showing free 3D Satellite imagery.'
+          );
           setLoading(false);
         }
       });
@@ -203,84 +216,94 @@ export const GoogleMap3D: React.FC<GoogleMap3DProps> = ({
 
   // Smooth fly-to when cameraPreset changes
   useEffect(() => {
-    if (!cameraPreset || !map3DRef.current?.flyCameraTo) return;
-    const preset = CAMERA_3D_PRESETS[cameraPreset];
-    map3DRef.current.flyCameraTo({
-      endCamera: preset,
-      durationMillis: 1400,
-    });
-  }, [cameraPreset]);
+    if (!cameraPreset || !map3DRef.current?.flyCameraTo || fallbackReason) return;
+    try {
+      const preset = CAMERA_3D_PRESETS[cameraPreset];
+      map3DRef.current.flyCameraTo({
+        endCamera: preset,
+        durationMillis: 1400,
+      });
+    } catch {
+      // Ignore camera transition errors gracefully
+    }
+  }, [cameraPreset, fallbackReason]);
 
   // Update 3D ground-clamped flood risk polygons
   useEffect(() => {
     const map3D = map3DRef.current;
     const lib = libRef.current;
-    if (!map3D || !lib?.Polygon3DElement) return;
+    if (!map3D || !lib?.Polygon3DElement || fallbackReason) return;
 
-    overlaysRef.current.forEach((el) => el.remove());
-    overlaysRef.current = [];
+    try {
+      overlaysRef.current.forEach((el) => el.remove());
+      overlaysRef.current = [];
 
-    if (!showRiskPads) return;
+      if (!showRiskPads) return;
 
-    zones.forEach((zone) => {
-      const coords = ZONE_BOUNDS[zone.zone_code];
-      if (!coords) return;
-      const isSelected = zone.zone_code === selectedZoneCode;
-      const color = RISK_HEX[zone.risk_category];
+      zones.forEach((zone) => {
+        const coords = ZONE_BOUNDS[zone.zone_code];
+        if (!coords) return;
+        const isSelected = zone.zone_code === selectedZoneCode;
+        const color = RISK_HEX[zone.risk_category];
 
-      const poly = new lib.Polygon3DElement!({
-        altitudeMode: lib.AltitudeMode?.CLAMP_TO_GROUND || 'CLAMP_TO_GROUND',
-        fillColor: `${color}${isSelected ? '66' : '3D'}`,
-        strokeColor: isSelected ? '#22d3ee' : color,
-        strokeWidth: isSelected ? 6 : 3,
-        drawsOccludedSegments: false,
+        const poly = new lib.Polygon3DElement!({
+          altitudeMode: lib.AltitudeMode?.CLAMP_TO_GROUND || 'CLAMP_TO_GROUND',
+          fillColor: `${color}${isSelected ? '66' : '3D'}`,
+          strokeColor: isSelected ? '#38bdf8' : color,
+          strokeWidth: isSelected ? 6 : 3,
+          drawsOccludedSegments: false,
+        });
+        poly.outerCoordinates = coords;
+        map3D.append(poly);
+        overlaysRef.current.push(poly);
       });
-      poly.outerCoordinates = coords;
-      map3D.append(poly);
-      overlaysRef.current.push(poly);
-    });
-  }, [zones, selectedZoneCode, showRiskPads, loading]);
+    } catch {
+      // Ignore polygon overlay errors
+    }
+  }, [zones, selectedZoneCode, showRiskPads, loading, fallbackReason]);
+
+  // Seamless photorealistic 3D satellite fallback when Google 3D API fails
+  if (fallbackReason) {
+    return (
+      <SatelliteMapFallback
+        zones={zones}
+        selectedZoneCode={selectedZoneCode}
+        onSelectZone={onSelectZone}
+        rainfallMm={rainfallMm}
+        rainEnabled={rainEnabled}
+        showRiskPads={showRiskPads}
+        cameraPreset={cameraPreset}
+        heightClass={heightClass}
+        activeCity={fallbackCity}
+        onCityChange={setFallbackCity}
+        notice={fallbackReason}
+      />
+    );
+  }
 
   return (
     <div className={`relative w-full overflow-hidden rounded-xl bg-[#050811] ${heightClass}`}>
       <div ref={hostRef} className="h-full w-full" />
 
-      {/* Live rain & storm canvas layered over Photorealistic 3D Map */}
-      {!error && !loading && (
-        <RainCanvasOverlay rainfallMm={rainfallMm} enabled={rainEnabled} />
-      )}
+      {!loading && <RainCanvasOverlay rainfallMm={rainfallMm} enabled={rainEnabled} />}
 
       {loading && (
-        <div className="absolute inset-0 z-20 flex flex-col items-center justify-center gap-2 bg-slate-950/90 text-xs text-cyan-300">
+        <div className="absolute inset-0 z-20 flex flex-col items-center justify-center gap-2 bg-slate-950/90 text-xs text-sky-300">
           <Loader2 className="h-6 w-6 animate-spin" />
           <span>Loading Google Photorealistic 3D Map...</span>
         </div>
       )}
 
-      {error && (
-        <div className="absolute inset-0 z-20 flex items-center justify-center bg-slate-950/95 p-6">
-          <div className="max-w-md rounded-xl border border-amber-500/35 bg-amber-500/10 p-4 text-xs text-amber-100">
-            <div className="mb-1.5 flex items-center gap-2 font-semibold text-amber-300">
-              <AlertCircle className="h-4 w-4 shrink-0" />
-              Photorealistic 3D Map Notice
-            </div>
-            <p className="leading-relaxed text-amber-100/90">{error}</p>
-          </div>
-        </div>
-      )}
-
-      {/* Weather HUD badge */}
-      {!error && !loading && (
-        <div className="pointer-events-none absolute right-3 top-3 z-20 flex items-center gap-2 rounded-lg border border-cyan-500/35 bg-slate-950/80 px-3 py-1.5 font-mono text-[11px] text-cyan-200 backdrop-blur">
-          <CloudRain className="h-3.5 w-3.5 text-cyan-400" />
+      {!loading && (
+        <div className="pointer-events-none absolute right-3 top-3 z-20 flex items-center gap-2 rounded-lg border border-sky-500/35 bg-slate-950/80 px-3 py-1.5 font-mono text-[11px] text-sky-200 backdrop-blur">
+          <CloudRain className="h-3.5 w-3.5 text-sky-400" />
           <span>{getWeatherLabel(rainfallMm)}</span>
-          <span className="text-slate-500">|</span>
+          <span className="text-slate-600">|</span>
           <span>{rainfallMm} mm</span>
         </div>
       )}
 
-      {/* Clickable zone quick-select pills */}
-      {!error && !loading && (
+      {!loading && (
         <div className="absolute bottom-3 left-3 z-20 flex flex-wrap gap-1.5">
           {zones.map((z) => {
             const active = z.zone_code === selectedZoneCode;
@@ -291,8 +314,8 @@ export const GoogleMap3D: React.FC<GoogleMap3DProps> = ({
                 onClick={() => onSelectZone && onSelectZone(z)}
                 className={`flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[10px] font-semibold backdrop-blur transition ${
                   active
-                    ? 'border-cyan-300 bg-cyan-500/30 text-white'
-                    : 'border-slate-700/80 bg-slate-950/80 text-slate-200 hover:border-cyan-400/60'
+                    ? 'border-sky-300 bg-sky-500/30 text-white'
+                    : 'border-slate-700/80 bg-slate-950/80 text-slate-200 hover:border-sky-400/60'
                 }`}
               >
                 <span

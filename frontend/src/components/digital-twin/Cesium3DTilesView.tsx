@@ -1,8 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { AlertCircle, CloudRain, Loader2, MapPin } from 'lucide-react';
+import { CloudRain, Loader2, MapPin } from 'lucide-react';
 import type { RiskCategory, Zone } from '../../types';
 import type { CameraPresetKey } from '../../utils/cityModel';
 import { RainCanvasOverlay } from './RainCanvasOverlay';
+import { SATELLITE_CITIES, SatelliteMapFallback } from './SatelliteMapFallback';
 
 interface Cesium3DTilesViewProps {
   zones: Zone[];
@@ -98,7 +99,7 @@ function loadCesium(): Promise<void> {
     script.onload = () => resolve();
     script.onerror = () => {
       cesiumLoadPromise = null;
-      reject(new Error('Could not reach CesiumJS CDN. Check your internet connection.'));
+      reject(new Error('Could not reach CesiumJS CDN.'));
     };
     document.head.appendChild(script);
   });
@@ -126,11 +127,12 @@ export const Cesium3DTilesView: React.FC<Cesium3DTilesViewProps> = ({
   const containerRef = useRef<HTMLDivElement>(null);
   const viewerRef = useRef<InstanceType<CesiumGlobal['Viewer']> | null>(null);
   const [activeCity, setActiveCity] = useState<CityTarget>(CITY_TARGETS[0]);
+  const [fallbackCity, setFallbackCity] = useState(SATELLITE_CITIES[0]);
 
   const apiKey = import.meta.env.VITE_GOOGLE_MAPS_API_KEY as string | undefined;
   const [loading, setLoading] = useState(Boolean(apiKey));
-  const [error, setError] = useState<string | null>(
-    apiKey ? null : 'VITE_GOOGLE_MAPS_API_KEY is not set in frontend/.env.'
+  const [fallbackReason, setFallbackReason] = useState<string | null>(
+    apiKey ? null : 'Google Map Tiles API key not set — showing free 3D Satellite imagery.'
   );
 
   const flyToCity = (target: CityTarget, altitudeScale = 1) => {
@@ -157,7 +159,7 @@ export const Cesium3DTilesView: React.FC<Cesium3DTilesViewProps> = ({
         if (cancelled || !containerRef.current) return;
         const Cesium = (window as CesiumWindow).Cesium;
         if (!Cesium) {
-          throw new Error('Cesium failed to initialize on window.');
+          throw new Error('Cesium failed to initialize.');
         }
 
         const viewer = new Cesium.Viewer(containerRef.current, {
@@ -193,8 +195,8 @@ export const Cesium3DTilesView: React.FC<Cesium3DTilesViewProps> = ({
             })
             .catch(() => {
               if (!cancelled) {
-                setError(
-                  'Google Photorealistic 3D Tiles could not load. Verify billing is active on your Google Cloud project, "Map Tiles API" is enabled, and HTTP referrers allow https://smartelam12-hub.github.io/* and http://localhost:5174/*. Switch to "3D Flood Terrain" for an instant local 3D rainwater view.'
+                setFallbackReason(
+                  'Google Photorealistic 3D Tiles unavailable (check billing / Map Tiles API) — showing free 3D Satellite imagery.'
                 );
                 setLoading(false);
               }
@@ -206,7 +208,11 @@ export const Cesium3DTilesView: React.FC<Cesium3DTilesViewProps> = ({
       })
       .catch((err) => {
         if (!cancelled) {
-          setError(err instanceof Error ? err.message : 'Unable to initialize CesiumJS.');
+          setFallbackReason(
+            err instanceof Error
+              ? `${err.message} — showing free 3D Satellite imagery.`
+              : 'Showing free 3D Satellite imagery.'
+          );
           setLoading(false);
         }
       });
@@ -220,16 +226,14 @@ export const Cesium3DTilesView: React.FC<Cesium3DTilesViewProps> = ({
     };
   }, [apiKey]);
 
-  // React to city switcher
   useEffect(() => {
-    if (!loading && !error) {
+    if (!loading && !fallbackReason) {
       flyToCity(activeCity);
     }
   }, [activeCity]);
 
-  // React to camera preset buttons
   useEffect(() => {
-    if (loading || error || !cameraPreset) return;
+    if (loading || fallbackReason || !cameraPreset) return;
     if (cameraPreset === 'topdown') {
       flyToCity({ ...activeCity, pitchDeg: -82 }, 1.65);
     } else if (cameraPreset === 'riverfront') {
@@ -241,39 +245,42 @@ export const Cesium3DTilesView: React.FC<Cesium3DTilesViewProps> = ({
     }
   }, [cameraPreset]);
 
+  // Seamless photorealistic 3D satellite fallback when Google 3D Tiles cannot load
+  if (fallbackReason) {
+    return (
+      <SatelliteMapFallback
+        zones={zones}
+        selectedZoneCode={selectedZoneCode}
+        onSelectZone={onSelectZone}
+        rainfallMm={rainfallMm}
+        rainEnabled={rainEnabled}
+        showRiskPads={true}
+        cameraPreset={cameraPreset}
+        heightClass={heightClass}
+        activeCity={fallbackCity}
+        onCityChange={setFallbackCity}
+        notice={fallbackReason}
+      />
+    );
+  }
+
   return (
     <div className={`relative w-full overflow-hidden rounded-xl bg-[#050811] ${heightClass}`}>
       <div ref={containerRef} className="h-full w-full" />
 
-      {/* Live rain & storm overlay over Google Photorealistic 3D Tiles */}
-      {!error && !loading && (
-        <RainCanvasOverlay rainfallMm={rainfallMm} enabled={rainEnabled} />
-      )}
+      {!loading && <RainCanvasOverlay rainfallMm={rainfallMm} enabled={rainEnabled} />}
 
       {loading && (
-        <div className="absolute inset-0 z-20 flex flex-col items-center justify-center gap-2 bg-slate-950/90 text-xs text-cyan-300">
+        <div className="absolute inset-0 z-20 flex flex-col items-center justify-center gap-2 bg-slate-950/90 text-xs text-sky-300">
           <Loader2 className="h-6 w-6 animate-spin" />
-          <span>Loading Google Photorealistic 3D Tiles (CesiumJS)...</span>
+          <span>Loading Google Photorealistic 3D Tiles...</span>
         </div>
       )}
 
-      {error && (
-        <div className="absolute inset-0 z-20 flex items-center justify-center bg-slate-950/95 p-6">
-          <div className="max-w-md rounded-xl border border-amber-500/35 bg-amber-500/10 p-4 text-xs text-amber-100">
-            <div className="mb-1.5 flex items-center gap-2 font-semibold text-amber-300">
-              <AlertCircle className="h-4 w-4 shrink-0" />
-              Map Tiles API Notice
-            </div>
-            <p className="leading-relaxed text-amber-100/90">{error}</p>
-          </div>
-        </div>
-      )}
-
-      {/* City switcher (top-left) */}
-      {!error && !loading && (
+      {!loading && (
         <div className="absolute left-3 top-3 z-20 flex flex-wrap items-center gap-1 rounded-lg border border-slate-700/70 bg-slate-950/80 p-1 backdrop-blur">
-          <span className="flex items-center gap-1 px-1.5 text-[10px] font-medium uppercase tracking-wider text-slate-400">
-            <MapPin className="h-3 w-3 text-cyan-400" />
+          <span className="flex items-center px-1.5 text-sky-400">
+            <MapPin className="h-3.5 w-3.5" />
           </span>
           {CITY_TARGETS.map((city) => (
             <button
@@ -282,8 +289,8 @@ export const Cesium3DTilesView: React.FC<Cesium3DTilesViewProps> = ({
               onClick={() => setActiveCity(city)}
               className={`rounded-md px-2 py-0.5 text-[10px] font-semibold transition ${
                 activeCity.id === city.id
-                  ? 'bg-cyan-500/25 text-cyan-200 border border-cyan-400/50'
-                  : 'text-slate-400 hover:text-white border border-transparent'
+                  ? 'border border-sky-400/50 bg-sky-500/25 text-sky-100'
+                  : 'border border-transparent text-slate-400 hover:text-white'
               }`}
             >
               {city.label}
@@ -292,18 +299,16 @@ export const Cesium3DTilesView: React.FC<Cesium3DTilesViewProps> = ({
         </div>
       )}
 
-      {/* Weather HUD badge (top-right) */}
-      {!error && !loading && (
-        <div className="pointer-events-none absolute right-3 top-3 z-20 flex items-center gap-2 rounded-lg border border-cyan-500/35 bg-slate-950/80 px-3 py-1.5 font-mono text-[11px] text-cyan-200 backdrop-blur">
-          <CloudRain className="h-3.5 w-3.5 text-cyan-400" />
+      {!loading && (
+        <div className="pointer-events-none absolute right-3 top-3 z-20 flex items-center gap-2 rounded-lg border border-sky-500/35 bg-slate-950/80 px-3 py-1.5 font-mono text-[11px] text-sky-200 backdrop-blur">
+          <CloudRain className="h-3.5 w-3.5 text-sky-400" />
           <span>{getWeatherLabel(rainfallMm)}</span>
-          <span className="text-slate-500">|</span>
+          <span className="text-slate-600">|</span>
           <span>{rainfallMm} mm</span>
         </div>
       )}
 
-      {/* Zone risk pills (bottom-left) */}
-      {!error && !loading && (
+      {!loading && (
         <div className="absolute bottom-8 left-3 z-20 flex flex-wrap gap-1.5">
           {zones.map((z) => {
             const active = z.zone_code === selectedZoneCode;
@@ -314,8 +319,8 @@ export const Cesium3DTilesView: React.FC<Cesium3DTilesViewProps> = ({
                 onClick={() => onSelectZone && onSelectZone(z)}
                 className={`flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[10px] font-semibold backdrop-blur transition ${
                   active
-                    ? 'border-cyan-300 bg-cyan-500/30 text-white'
-                    : 'border-slate-700/80 bg-slate-950/80 text-slate-200 hover:border-cyan-400/60'
+                    ? 'border-sky-300 bg-sky-500/30 text-white'
+                    : 'border-slate-700/80 bg-slate-950/80 text-slate-200 hover:border-sky-400/60'
                 }`}
               >
                 <span
